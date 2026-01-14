@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Тренажёр по АУСН</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f7f7;
+      padding: 20px;
+    }
+
+    .trainer {
+      background: #ffffff;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    .question {
+      margin-bottom: 20px;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    button {
+      display: block;
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 12px;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      background: #f0f0f0;
+    }
+
+    button:hover {
+      background: #e6e6e6;
+    }
+
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 6px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .correct {
+      background: #e6ffe6;
+      color: #1a7f1a;
+    }
+
+    .wrong {
+      background: #ffe6e6;
+      color: #a30000;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="trainer">
+    <h2>Тест по АУСН</h2>
+
+    <div class="question">
+      Ваша организация сдает коммерческую недвижимость в аренду и переходит на АУСН с нового года.
+      Коммунальные услуги оплачиваете вы сами, а затем получаете компенсацию от арендатора.
+      <br><br>
+      <strong>Как вы будете учитывать коммунальные платежи при АУСН?</strong>
+    </div>
+
+    <button onclick="checkAnswer(1)">
+      1. Буду перевыставлять арендатору коммунальные услуги отдельным счетом
+    </button>
+
+    <button onclick="checkAnswer(2)">
+      2. Буду включать в доходы организации или переоформлю коммунальные платежи напрямую на арендатора
+    </button>
+
+    <button onclick="checkAnswer(3)">
+      3. Буду уменьшать коммунальные платежи на сумму фактических расходов и включать в доходы только разницу
+    </button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    function checkAnswer(answer) {
+      const result = document.getElementById("result");
+
+      if (answer === 2) {
+        result.className = "correct";
+        result.innerHTML = `
+          <strong>Правильно ✅</strong><br><br>
+          При АУСН нельзя перевыставлять коммунальные услуги.
+          На этом режиме любые поступления денег на счет признаются доходом,
+          независимо от их экономического смысла.
+          <br><br>
+          <strong>Возможны два варианта:</strong>
+          <ol>
+            <li>Включить коммунальные платежи в арендную плату одной суммой и платить налог со всей суммы дохода;</li>
+            <li>Переоформить коммунальные услуги напрямую на арендатора, чтобы деньги не проходили через вас.</li>
+          </ol>
+        `;
+      } else {
+        result.className = "wrong";
+        result.innerHTML = `
+          <strong>Неправильно ❌</strong><br><br>
+          При АУСН нельзя перевыставлять коммунальные услуги и учитывать только разницу.
+          <br><br>
+          <strong>Правильный ответ:</strong> вариант 2.<br>
+          Все поступления денег на счет признаются доходом, поэтому коммунальные платежи
+          либо включают в аренду, либо оформляют напрямую на арендатора.
+        `;
+      }
+    }
+  </script>
+
+</body>
+</html>
