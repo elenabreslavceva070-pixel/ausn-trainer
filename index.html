@@ -1,128 +1,209 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <title>Тренажёр по АУСН</title>
-
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f7f7f7;
-      padding: 20px;
-    }
-
-    .trainer {
-      background: #ffffff;
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 25px;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    }
-
-    h2 {
-      margin-top: 0;
-    }
-
-    .question {
-      margin-bottom: 20px;
-      font-size: 16px;
-      line-height: 1.4;
-    }
-
-    button {
-      display: block;
-      width: 100%;
-      margin-bottom: 10px;
-      padding: 12px;
-      font-size: 14px;
-      cursor: pointer;
-      border: 1px solid #ccc;
-      border-radius: 5px;
-      background: #f0f0f0;
-    }
-
-    button:hover {
-      background: #e6e6e6;
-    }
-
-    #result {
-      margin-top: 20px;
-      padding: 15px;
-      border-radius: 6px;
-      font-size: 14px;
-      line-height: 1.4;
-    }
-
-    .correct {
-      background: #e6ffe6;
-      color: #1a7f1a;
-    }
-
-    .wrong {
-      background: #ffe6e6;
-      color: #a30000;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Обучающий тест</title>
+<style>
+  body {
+    background-color: #ccc;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+  #quiz-container {
+    background: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    width: 600px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    text-align: left;
+  }
+  h2 {
+    margin-bottom: 20px;
+  }
+  .answer-btn {
+    display: block;
+    margin: 10px 0;
+    padding: 10px;
+    width: 100%;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.3s;
+  }
+  .correct { background-color: #4CAF50; color: white; }
+  .wrong { background-color: #f44336; color: white; }
+  #explanation { margin-top: 15px; font-style: italic; }
+  #next-btn, #restart-btn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+    border-radius: 5px;
+  }
+  #next-btn { background-color: #2196F3; color: white; }
+  #restart-btn { background-color: #FF9800; color: white; }
+  #result { font-size: 24px; text-align: center; margin-top: 20px; }
+  canvas { position: fixed; top:0; left:0; pointer-events: none; }
+</style>
 </head>
 <body>
 
-  <div class="trainer">
-    <h2>Тест по АУСН</h2>
+<div id="quiz-container">
+  <h2 id="question">Вопрос</h2>
+  <div id="answers"></div>
+  <div id="explanation"></div>
+  <button id="next-btn" style="display:none;">Продолжить</button>
+  <button id="restart-btn" style="display:none;">Начать заново</button>
+  <div id="result"></div>
+</div>
 
-    <div class="question">
-      Ваша организация сдает коммерческую недвижимость в аренду и переходит на АУСН с нового года.
-      Коммунальные услуги оплачиваете вы сами, а затем получаете компенсацию от арендатора.
-      <br><br>
-      <strong>Как вы будете учитывать коммунальные платежи при АУСН?</strong>
-    </div>
+<canvas id="confetti-canvas"></canvas>
 
-    <button onclick="checkAnswer(1)">
-      1. Буду перевыставлять арендатору коммунальные услуги отдельным счетом
-    </button>
+<script>
+const questions = [
+  {
+    question: "Ваша компания применяет АУСН с объектом налогообложения «Доходы минус расходы». В январе вы получили аванс за товары и включили его в доходы. Оплату поставщику в этом месяце не произвели. Налог рассчитали и уплатили по ставке 20% с полной суммы доходов. В следующем месяце доходов не было, но вы перечислили оплату поставщику. Как повлияет такая последовательность операций на налоговую нагрузку при АУСН?",
+    answers: [
+      "Компания уменьшит доходы прошлого месяца на сумму расходов после оплаты поставщику и пересчитает налог",
+      "Компания заплатит налог со всех доходов в январе, а расходы учтет в следующем месяце. Убыток можно перенести на будущие периоды, но минимальный налог с доходов все равно придется заплатить",
+      "Компания сможет учесть расходы в том же месяце, что и доходы, если товары фактически получены, даже без оплаты"
+    ],
+    correct: 1,
+    explanation: "При АУСН доходы и расходы признают кассовым методом. Доход отражают в момент получения аванса, а расходы — только после оплаты поставщику. Если оплата произошла в другом месяце и доходов в нем нет, возникает убыток. Его вы переносите на будущие периоды, но уменьшить налог, который уже заплатили, нельзя."
+  },
+  {
+    question: "Ваша компания работает по графику пятидневной 40-часовой рабочей недели с двумя выходными днями — в субботу и воскресенье. В январе 2026 года — 15 рабочих дней. Работники трудились неполное время:\n- одна сотрудница в отпуске по уходу за ребенком;\n- два сотрудника трудились по 4 часа в день и отработали по 15 рабочих дней;\n- три сотрудника трудились по 2 часа в день и отработали по 15, 10 и 5 рабочих дней соответственно.\nКакую среднюю численность работников с неполным рабочим временем нужно включить в расчет за январь?",
+    answers: ["1,5", "5", "1,75", "2,75"],
+    correct: 1,
+    explanation: "Сотрудников, которые трудились по 4 часа в день и отработали по 15 рабочих дней, учитывайте за каждый рабочий день как 0,5 человека. Сотрудников, которые трудились по 2 часа в день и отработали 15, 10 и 5 рабочих дней соответственно, учитывайте за каждый рабочий день как 0,25 человека. Средняя численность неполностью занятых работников составляет 5."
+  },
+  {
+    question: "Ваша компания со следующего года переходит на АУСН. Сейчас вы используете взаимозачеты и покупаете канцтовары в обмен на охранные услуги. Будете ли вы продолжать так работать на новом режиме?",
+    answers: ["Да, буду продолжать взаимозачеты, доходы и расходы при АУСН учитывают независимо от формы расчетов", "Нет, откажусь от взаимозачетов", "Продолжу взаимозачеты, только буду оформлять их актом"],
+    correct: 1,
+    explanation: "Вы можете учесть в расходах сумму по взаимозачету. Для этого внесите сведения о взаимозачете в личном кабинете налогоплательщика автоУСН: вкладка «Операции» — «Добавить» — «Взаимозачет»."
+  }
+];
 
-    <button onclick="checkAnswer(2)">
-      2. Буду включать в доходы организации или переоформлю коммунальные платежи напрямую на арендатора
-    </button>
+let current = 0;
+let score = 0;
 
-    <button onclick="checkAnswer(3)">
-      3. Буду уменьшать коммунальные платежи на сумму фактических расходов и включать в доходы только разницу
-    </button>
+const questionEl = document.getElementById('question');
+const answersEl = document.getElementById('answers');
+const explanationEl = document.getElementById('explanation');
+const nextBtn = document.getElementById('next-btn');
+const restartBtn = document.getElementById('restart-btn');
+const resultEl = document.getElementById('result');
 
-    <div id="result"></div>
-  </div>
+function showQuestion() {
+  const q = questions[current];
+  questionEl.textContent = q.question;
+  answersEl.innerHTML = '';
+  explanationEl.textContent = '';
+  nextBtn.style.display = 'none';
+  
+  q.answers.forEach((answer, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = answer;
+    btn.className = 'answer-btn';
+    btn.onclick = () => selectAnswer(i, btn);
+    answersEl.appendChild(btn);
+  });
+}
 
-  <script>
-    function checkAnswer(answer) {
-      const result = document.getElementById("result");
+function selectAnswer(i, btn) {
+  const correctIndex = questions[current].correct;
+  Array.from(answersEl.children).forEach(b => b.disabled = true);
+  if(i === correctIndex) {
+    btn.classList.add('correct');
+    score++;
+  } else {
+    btn.classList.add('wrong');
+    Array.from(answersEl.children)[correctIndex].classList.add('correct');
+  }
+  explanationEl.textContent = questions[current].explanation;
+  nextBtn.style.display = 'block';
+}
 
-      if (answer === 2) {
-        result.className = "correct";
-        result.innerHTML = `
-          <strong>Правильно ✅</strong><br><br>
-          При АУСН нельзя перевыставлять коммунальные услуги.
-          На этом режиме любые поступления денег на счет признаются доходом,
-          независимо от их экономического смысла.
-          <br><br>
-          <strong>Возможны два варианта:</strong>
-          <ol>
-            <li>Включить коммунальные платежи в арендную плату одной суммой и платить налог со всей суммы дохода;</li>
-            <li>Переоформить коммунальные услуги напрямую на арендатора, чтобы деньги не проходили через вас.</li>
-          </ol>
-        `;
-      } else {
-        result.className = "wrong";
-        result.innerHTML = `
-          <strong>Неправильно ❌</strong><br><br>
-          При АУСН нельзя перевыставлять коммунальные услуги и учитывать только разницу.
-          <br><br>
-          <strong>Правильный ответ:</strong> вариант 2.<br>
-          Все поступления денег на счет признаются доходом, поэтому коммунальные платежи
-          либо включают в аренду, либо оформляют напрямую на арендатора.
-        `;
-      }
-    }
-  </script>
+nextBtn.onclick = () => {
+  current++;
+  if(current < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+};
+
+restartBtn.onclick = () => {
+  current = 0;
+  score = 0;
+  restartBtn.style.display = 'none';
+  resultEl.textContent = '';
+  showQuestion();
+};
+
+function showResult() {
+  answersEl.innerHTML = '';
+  explanationEl.textContent = '';
+  nextBtn.style.display = 'none';
+  
+  if(score === 3) {
+    resultEl.textContent = "Поздравляем! 🎉 Все ответы правильные!";
+    launchConfetti();
+  } else {
+    resultEl.textContent = "Грустно 😢 Ваш результат: " + score + " правильных ответов.";
+  }
+  restartBtn.style.display = 'block';
+}
+
+// Простое конфетти
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  
+  const confetti = [];
+  for(let i=0;i<200;i++){
+    confetti.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      r: Math.random()*6+4,
+      d: Math.random()*20+10,
+      color: `hsl(${Math.random()*360}, 100%, 50%)`,
+      tilt: Math.random()*10-10,
+      tiltAngleIncremental: Math.random()*0.07+0.05
+    });
+  }
+  
+  let angle = 0;
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    confetti.forEach(c=>{
+      ctx.beginPath();
+      ctx.lineWidth = c.r/2;
+      ctx.strokeStyle = c.color;
+      ctx.moveTo(c.x+c.tilt+c.r/4, c.y);
+      ctx.lineTo(c.x+c.tilt, c.y+c.tilt+c.r/4);
+      ctx.stroke();
+      c.tilt += c.tiltAngleIncremental;
+      c.y += (Math.cos(angle+c.d)+1+c.r/2)/2;
+      if(c.y > canvas.height) c.y = -10;
+    });
+    angle += 0.01;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+showQuestion();
+</script>
 
 </body>
 </html>
